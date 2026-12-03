@@ -13,8 +13,8 @@ AMPLE is a web-based location journal that automatically detects when a user arr
 For detailed instructions on how to use or deploy this software, please refer to the Guides folder:
 -  **[User Manual](./Guides/User_Manual.md)** - How to use the app and test the accounts.
 -  **[Developer's Guide](./Guides/Developer_Guide.md)** - Architecture, setup, and code structure in detail.
-- 
+  
 ##  Repository Contents
 - `index.html` & `style.css`: The presentation layer and UI.
 - `js/`: The core application logic (Adapters, Controllers, Domain, Repositories).
-- `marker.jpg` & `gochujang.png`: Image assets used in the app and demo data.
+- `marker.jpg` & `pics/`: Image assets used in the app and demo data.
