@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AMPLE - Location Tracker</title>
+    
+    <!-- Leaflet CSS for the map (SDS 1.4: OpenStreetMap provider) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Our custom styles -->
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/jpeg" href="marker.jpg" />
+</head>
+<body>
+<!-- LOGIN SCREEN -->
+<div id="authScreen" class="modal-overlay" style="z-index: 9999; background-color: #f4f6f8;">
+    <div class="modal-content" style="text-align: center;">
+        <h1 style="color: var(--primary-color); font-size: 2.5rem; margin-bottom: 5px;">AMPLE</h1>
+        <p class="muted" style="margin-bottom: 20px;">Location-based visit logging</p>
+        
+        <div class="form-group" style="text-align: left;">
+            <label for="authUser">Select Account:</label>
+            <select id="authUser" style="width: 100%; padding: 10px; font-size: 1rem;">
+                <option value="maria">Maria </option>
+                <option value="alex">Alex</option>
+                <option value="sarah">Sarah</option>
+            </select>
+        </div>
+        
+        <button class="primary-btn" onclick="loginUser()" style="width: 100%; margin-top: 10px;">Login</button>
+    </div>
+</div>
+
+    <!-- ========================================== -->
+    <!-- 1. HEADER & NAVIGATION (SDS 4.2: Consistent labels) -->
+    <!-- ========================================== -->
+    <header class="app-header">
+        <!-- Updated Logo Section -->
+        <div class="logo" style="display: flex; align-items: center; gap: 10px;">
+            <img src="marker.jpg" alt="AMPLE Logo" style="height: 35px; width: auto; border-radius: 8px;">
+            <span>AMPLE</span>
+        </div>
+        
+        <nav class="main-nav">
+            <button id="nav-map" class="nav-btn active">Map</button>
+            <button id="nav-settings" class="nav-btn">Settings</button>
+            <button id="nav-feed" class="nav-btn">Feed</button>
+            <div id="user-profile" style="margin-left: 15px; font-weight: bold; color: var(--primary-color); display: flex; align-items: center;">
+                Not Logged In
+            </div>
+        </nav>
+    </header>
+
+    <!-- Global Toast Area for save failures/success (SDS 4.2) -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- ========================================== -->
+    <!-- 2. MAIN CONTENT AREA -->
+    <!-- ========================================== -->
+    <main class="app-main">
+        
+        <!-- MAP VIEW (SDS 4.1: Map/Home screen) -->
+        <section id="view-map" class="view-section active">
+            <!-- Map Error Banner (SDS 4.1: If map cannot load, provide retry feedback) -->
+            <div id="map-error-banner" class="error-banner hidden">
+                <span>Map failed to load. Please check your connection.</span>
+                <button id="btn-retry-map">Retry</button>
+            </div>
+            
+            <div class="map-container">
+                <!-- The actual Leaflet map -->
+                <div id="map"></div>
+                
+                <!-- Side panel for History (Responsive: side-by-side on wide, stacked on narrow) -->
+                <div id="map-side-panel" class="side-panel">
+                    <div style="margin-bottom: 15px; padding: 10px; background: #fff; border-radius: 8px; font-size: 0.85rem; border: 1px solid #ddd;">
+                        <strong>Map Legend:</strong><br>
+                        <span style="color: #007BFF;">●</span> My Visits<br>
+                        <span style="color: red;">●</span> Alex's Public Visits<br>
+                        <span style="color: purple;">●</span> Sarah's Public Visits
+                    </div>
+                    <h2>Recent Visits</h2>
+                    <!-- Empty state (SDS 4.1) -->
+                    <div id="history-empty-state" class="empty-state">
+                        <p>No visits recorded yet.</p>
+                        <p>Confirmed visits will appear here.</p>
+                    </div>
+                    <!-- History list populated by JS -->
+                    <ul id="history-list" class="history-list hidden"></ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SETTINGS VIEW (SDS 4.1) -->
+        <section id="view-settings" class="view-section hidden">
+            <h2>Settings & Privacy</h2>
+            
+            <div class="settings-card">
+                <h3>Location Monitoring</h3>
+                <p id="location-status-text">Status: Unknown</p>
+                <!-- SDS 4.2: Explain why location permission is needed -->
+                <p class="helper-text">AMPLE needs location access to automatically suggest visits when you arrive at a place.</p>
+                <button id="btn-request-location" class="primary-btn">Enable Location</button>
+            </div>
+
+            <div class="settings-card">
+                <h3>Privacy</h3>
+                <label for="default-visibility">Default Visit Visibility</label>
+                <select id="default-visibility">
+                    <option value="private">Private (Only Me)</option>
+                    <option value="friends">Friends Only</option>
+                </select>
+                <p class="helper-text">Changing this will not automatically publish existing private visits.</p>
+            </div>
+        </section>
+        <!-- FEED VIEW -->
+        <section id="view-feed" class="view-section hidden">
+            <div style="padding: 20px; max-width: 800px; margin: 0 auto; height: 100%; overflow-y: auto;">
+                <h2>Friend Feed</h2>
+                <p class="helper-text" style="margin-bottom: 20px;">Visits shared by your accepted connections.</p>
+                
+                <div id="feed-empty-state" class="empty-state">
+                    <p>No shared visits to show. Add some friends!</p>
+                </div>
+                
+                <ul id="feed-list" class="history-list" style="display: none;"></ul>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- 3. SUGGESTED VISIT PROMPT (SDS 3.2.1.1 & 4.1) -->
+    <!-- ========================================== -->
+    <div id="suggestion-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <!-- SDS 4.1: explicit indication that the app detected a possible visit -->
+            <div class="badge">Location Detected</div>
+            <h2 id="suggestion-place-name">Place Name</h2>
+            <p id="suggestion-time">Time</p>
+            
+            <!-- SDS 4.2: Confirm and Dismiss visually distinct -->
+            <div class="modal-actions">
+                <button id="btn-dismiss-suggestion" class="secondary-btn">Dismiss</button>
+                <button id="btn-edit-suggestion" class="secondary-btn">Edit</button>
+                <button id="btn-confirm-suggestion" class="primary-btn">Confirm Visit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 4. VISIT DETAILS / EDIT (SDS 4.1) -->
+    <div id="visit-detail-modal" class="modal-overlay hidden">
+        <div class="modal-content form-modal">
+            <h2 id="detail-modal-title">Visit Details</h2>
+            <form id="visit-detail-form">
+                <!--Place Name input -->
+                <div class="form-group">
+                    <label for="visit-place-name">Place Name</label>
+                    <input type="text" id="visit-place-name" required placeholder="e.g., Taco Bell, Central Park">
+                </div>            
+            <form id="visit-detail-form">
+                <div class="form-group">
+                    <label for="visit-notes">Notes (Optional)</label>
+                    <textarea id="visit-notes" rows="3" placeholder="How was your visit?"></textarea>
+                </div>
+                <!--Rating input -->
+                <div class="form-group">
+                    <label for="visit-rating">Rating (1-5, Optional)</label>
+                    <input type="number" id="visit-rating" min="1" max="5">
+                    <span id="rating-error" class="error-text hidden">Rating must be between 1 and 5.</span>
+                </div>
+                <!--Category input -->
+                <div class="form-group">
+                    <label for="visit-category">Category (Optional)</label>
+                    <input type="text" id="visit-category" placeholder="e.g., Restaurant, Park">
+                </div>
+
+                <div class="form-group">
+                    <label for="visit-photos">Add Photos (Optional)</label>
+                    <input type="file" id="visit-photos" accept="image/*">
+                    <!--  Photo Preview Area -->
+                    <div id="photo-preview-container" class="hidden" style="margin-top: 10px;">
+                        <img id="photo-preview-img" src="" alt="Preview" style="max-width: 100%; max-height: 150px; border-radius: 8px; border: 1px solid #ccc;">
+                        <button type="button" id="btn-remove-photo" class="secondary-btn" style="margin-top: 5px; padding: 4px 8px; font-size: 0.8rem;">Remove Photo</button>
+                    </div>
+                </div>
+
+                <div class="privacy-indicator">
+                    <span>Visibility: </span>
+                    <strong id="visit-visibility-display">🔒 Private</strong>
+                </div>
+                <!-- Privacy indicator. Choose to make the visit private or public -->
+                <div class="modal-actions" style="justify-content: space-between;">
+                    <button type="button" id="btn-delete-visit" class="secondary-btn" style="color: #dc3545; border-color: #dc3545; display: none;">Delete</button>
+                    <div>
+                        <button type="button" id="btn-cancel-detail" class="secondary-btn">Cancel</button>
+                        <button type="submit" id="btn-save-detail" class="primary-btn">Save Visit</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+<!-- Friend Request Modal -->
+    <div id="friend-request-modal" class="modal-overlay hidden">
+        <div class="modal-content" style="text-align: center;">
+            <h2>New Friend Request</h2>
+            <p style="margin: 15px 0;"><strong id="requester-name">Alex</strong> wants to connect with you.</p>
+            <div class="modal-actions" style="justify-content: center;">
+                <button id="btn-decline-request" class="secondary-btn">Decline</button>
+                <button id="btn-accept-request" class="primary-btn">Accept Request</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Leaflet JS (Map provider) -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <!-- App Entry Point -->
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
