@@ -46,8 +46,9 @@
             <button id="nav-map" class="nav-btn active">Map</button>
             <button id="nav-settings" class="nav-btn">Settings</button>
             <button id="nav-feed" class="nav-btn">Feed</button>
-            <div id="user-profile" style="margin-left: 15px; font-weight: bold; color: var(--primary-color); display: flex; align-items: center;">
-                Not Logged In
+            <div id="user-profile" style="margin-left: 15px; display: flex; align-items: center; gap: 10px;">
+                <span id="profile-name" style="font-weight: bold; color: var(--primary-color);">Not Logged In</span>
+                <button id="btn-logout" class="secondary-btn" style="display: none; padding: 4px 8px; font-size: 0.8rem;">Logout</button>
             </div>
         </nav>
     </header>
@@ -118,8 +119,11 @@
         <section id="view-feed" class="view-section hidden">
             <div style="padding: 20px; max-width: 800px; margin: 0 auto; height: 100%; overflow-y: auto;">
                 <h2>Friend Feed</h2>
-                <p class="helper-text" style="margin-bottom: 20px;">Visits shared by your accepted connections.</p>
-                
+                <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                    <input type="text" id="friend-search-input" placeholder="Search users by name (e.g., sarah, alex)..." style="flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 8px;">
+                    <button id="btn-search-friend" class="primary-btn">Add Friend</button> 
+                </div>
+                <p class="helper-text" style="margin-bottom: 20px;">Visits shared by your accepted connections. </p>
                 <div id="feed-empty-state" class="empty-state">
                     <p>No shared visits to show. Add some friends!</p>
                 </div>
@@ -214,6 +218,17 @@
         </div>
     </div>
 
+<!-- Add Friend Modal -->
+    <div id="add-friend-modal" class="modal-overlay hidden">
+        <div class="modal-content" style="text-align: center;">
+            <h2>Send Friend Request</h2>
+            <p style="margin: 15px 0;">Do you want to send a friend request to <strong id="search-requester-name" style="color: var(--primary-color);"></strong>?</p>
+            <div class="modal-actions" style="justify-content: center;">
+                <button id="btn-cancel-add-friend" class="secondary-btn">Cancel</button>
+                <button id="btn-send-request" class="primary-btn">Send Request</button>
+            </div>
+        </div>
+    </div>
 
     <!-- Leaflet JS (Map provider) -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>

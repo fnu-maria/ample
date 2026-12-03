@@ -328,13 +328,13 @@ window.loginUser = function() {
     socialService.login(username);
     
     document.getElementById('authScreen').classList.add('hidden');
-    document.getElementById('user-profile').textContent = `👤 ${username.charAt(0).toUpperCase() + username.slice(1)}`;
+    document.getElementById('profile-name').textContent = `👤 ${username.charAt(0).toUpperCase() + username.slice(1)}`;
+    document.getElementById('btn-logout').style.display = 'block'; // Show logout button
     
     showToast(`Logged in as ${username}`, 'success');
     
     if (mapAdapter.map) mapAdapter.map.invalidateSize();
     
-    // Check for friend requests
     const pendingReq = socialService.getPendingRequestForCurrentUser();
     if (pendingReq) {
         document.getElementById('requester-name').textContent = pendingReq.from.charAt(0).toUpperCase() + pendingReq.from.slice(1);
@@ -350,15 +350,62 @@ document.getElementById('btn-accept-request').addEventListener('click', () => {
     socialService.acceptFriendRequest(fromUser);
     document.getElementById('friend-request-modal').classList.add('hidden');
     showToast(`You are now friends with ${fromUser}!`, 'success');
-    
-    // THIS IS THE FIX: Refresh the UI immediately so the red markers appear on the map!
-    refreshUI(); 
+      refreshUI(); 
 });
 
 document.getElementById('btn-decline-request').addEventListener('click', () => {
     document.getElementById('friend-request-modal').classList.add('hidden');
     showToast(`Request declined.`, 'info');
 });
+
+// --- LOGOUT LOGIC ---
+document.getElementById('btn-logout').addEventListener('click', () => {
+    socialService.logout();
+    document.getElementById('authScreen').classList.remove('hidden');
+    document.getElementById('profile-name').textContent = "Not Logged In";
+    document.getElementById('btn-logout').style.display = 'none';
+    document.getElementById('friend-search-input').value = '';
+    // Clear any existing data from map and lists
+    mapView.renderMarkers([], () => {});
+    mapView.renderFriendMarkers([]);
+    historyView.render([], () => {});
+    renderFeed();
+    
+    showToast("Logged out successfully.", "info");
+});
+
+// --- FRIEND SEARCH LOGIC ---
+document.getElementById('btn-search-friend').addEventListener('click', () => {
+    const searchInput = document.getElementById('friend-search-input').value.trim();
+    if (!searchInput) return;
+
+    // Check if the user exists in our system
+    if (socialService.getAvailableUsers().includes(searchInput.toLowerCase())) {
+        document.getElementById('search-requester-name').textContent = searchInput;
+        document.getElementById('add-friend-modal').classList.remove('hidden');
+    } else {
+        showToast(`User "${searchInput}" not found.`, "error");
+    }
+});
+
+document.getElementById('btn-cancel-add-friend').addEventListener('click', () => {
+    document.getElementById('add-friend-modal').classList.add('hidden');
+});
+
+document.getElementById('btn-send-request').addEventListener('click', () => {
+    const targetUser = document.getElementById('search-requester-name').textContent;
+    
+    const result = socialService.sendFriendRequest(targetUser);
+    
+    if (result.ok) {
+        showToast(result.message, "success");
+        document.getElementById('add-friend-modal').classList.add('hidden');
+        document.getElementById('friend-search-input').value = '';
+    } else {
+        showToast(result.error, "error");
+    }
+});
+
 
 // Toast notification function
 function showToast(message, type = 'info') {
