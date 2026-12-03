@@ -3,7 +3,7 @@
 
 **Author:** FNU Maria  
 **Course:** CIS434 SWE Final Project  
-Click this link to use AMPLE -> https://poetic-pie-c1f102.netlify.app/ 
+Click this link to use AMPLE -> (https://ample-app.netlify.app/)
 
 ##  Overview
 AMPLE is a web-based location journal that automatically detects when a user arrives at a place, prompts them to log the visit, and maps it out. It features a privacy-first social feed where users can connect and view friends' public visits while keeping private visits secure. 
