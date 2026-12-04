@@ -7,6 +7,7 @@ Click this link to use AMPLE -> (https://ample-app.netlify.app/)
 
 ##  Overview
 AMPLE is a web-based app location journal that automatically detects when a user arrives at a place, prompts them to log the visit, and maps it out. It features a privacy-first social feed where users can connect and view friends' public visits while keeping private visits secure. 
+>Works on most devices.
 
 
 ##  Documentation
