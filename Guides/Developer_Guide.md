@@ -78,9 +78,9 @@ Images are processed using the `FileReader` API and converted to Base64 strings 
 A floating action button (`#btn-manual-add`) is present on the map screen. If a user dismisses a detected prompt but still wants to log a visit, this button allows them to manually open the Visit Details form. If GPS is unavailable at that moment, it attaches the default Cleveland coordinates to the manual visit so it still appears on the map.
 
 ## 5. Testing Guidelines
-**Location Detection Tests:** In app.js, set dwellSeconds: 5 and radiusMeters: 20 for fast testing.
-**Privacy Tests:** Log in as Maria, accept Alex's request, and verify that Alex's "CSU West Garage" (private) does not appear in the feed, but "Gochujang" (public) does.
-**Duplicate Prompt Tests:** Ensure the 5-minute cooldown prevents the suggestion modal from popping up twice for the same place.
+- **Location Detection Tests:** In app.js, set dwellSeconds: 5 and radiusMeters: 20 for fast testing.
+- **Privacy Tests:** Log in as Maria, accept Alex's request, and verify that Alex's "CSU West Garage" (private) does not appear in the feed, but "Gochujang" (public) does.
+- **Duplicate Prompt Tests:** Ensure the 5-minute cooldown prevents the suggestion modal from popping up twice for the same place.
 
 ## 6. Deployment
 ### 6.1 Netlify (Recommended)
