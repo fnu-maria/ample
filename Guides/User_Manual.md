@@ -41,7 +41,8 @@ If you accidentally click "Dismiss" on the location prompt, or if the GPS doesn'
 3. The visit form will open up using your current location (or the Cleveland default) so you can enter your details.
 
 ## 6. Troubleshooting 
- Incase you encounter issues, you will find possible solutions below:
+>Incase you encounter issues, you will find possible solutions below:
+
 **1. The map is stuck in Cleveland State campus (or a gray screen)**
 - **Cause:** Your browser blocked the location request.
 - **Solution:** Click the padlock icon next to the URL in your browser, change Location permissions to "Allow," and refresh the page.
