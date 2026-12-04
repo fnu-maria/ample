@@ -14,11 +14,11 @@
 </head>
 <body>
 <!-- LOGIN SCREEN -->
-<div id="authScreen" class="modal-overlay" style="z-index: 9999; background-color: #f4f6f8;">
+<div id="authScreen" class="modal-overlay" style="z-index: 9999; background-color: #abcdee;">
     <div class="modal-content" style="text-align: center;">
         <h1 style="color: var(--primary-color); font-size: 2.5rem; margin-bottom: 5px;">AMPLE</h1>
         <p class="muted" style="margin-bottom: 20px;">Location-based visit logging</p>
-        
+        <p style="font-size: 0.8rem; color: #888; margin-top: 10px;">(If location access is denied, the map defaults to Cleveland, OH)</p>
         <div class="form-group" style="text-align: left;">
             <label for="authUser">Select Account:</label>
             <select id="authUser" style="width: 100%; padding: 10px; font-size: 1rem;">
@@ -91,6 +91,11 @@
                     <ul id="history-list" class="history-list hidden"></ul>
                 </div>
             </div>
+            <!-- Floating Add Visit Button -->
+            <button id="btn-manual-add" class="primary-btn" style="position: absolute; bottom: 30px; right: 30px; border-radius: 50%; width: 60px; height: 60px; font-size: 24px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); z-index: 500; display: flex; align-items: center; justify-content: center;">
+                +
+            </button>
+        </section>
         </section>
 
         <!-- SETTINGS VIEW (SDS 4.1) -->
@@ -190,9 +195,13 @@
                     </div>
                 </div>
 
-                <div class="privacy-indicator">
-                    <span>Visibility: </span>
-                    <strong id="visit-visibility-display">🔒 Private</strong>
+                                <!-- Replaced the static indicator with a dropdown -->
+                <div class="form-group">
+                    <label for="visit-visibility">Privacy Visibility</label>
+                    <select id="visit-visibility">
+                        <option value="public">🌍 Public (Friends can see)</option>
+                        <option value="private">🔒 Private (Only Me)</option>
+                    </select>
                 </div>
                 <!-- Privacy indicator. Choose to make the visit private or public -->
                 <div class="modal-actions" style="justify-content: space-between;">
@@ -218,7 +227,7 @@
         </div>
     </div>
 
-<!-- Add Friend Modal -->
+<!-- Add fried modal -->
     <div id="add-friend-modal" class="modal-overlay hidden">
         <div class="modal-content" style="text-align: center;">
             <h2>Send Friend Request</h2>

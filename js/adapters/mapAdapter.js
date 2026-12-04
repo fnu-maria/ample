@@ -8,8 +8,8 @@ class MapAdapter {
     constructor() {
         this.map = null;
         this.markersLayer = null;
-        this.defaultCenter = [41.5025, -81.6754]; // Cleveland State University - DEFAULT
-        this.defaultZoom = 13;
+        this.defaultCenter = [41.5015, -81.6750]; // Cleveland State University - DEFAULT
+        this.defaultZoom = 14;
     }
 
     /**

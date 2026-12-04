@@ -4,8 +4,8 @@
  */
 class PrivacyService {
     constructor() {
-        // Default to private (SDS 4.1)
-        this.defaultVisitVisibility = 'private'; 
+        // Default visibility (SDS 4.1)
+        this.defaultVisitVisibility = 'public'; 
     }
 
     setDefaultVisibility(visibility) {

@@ -139,12 +139,16 @@ function initDetectionTesting() {
 function openForm() {
     visitDetailView.reset();
     document.getElementById('btn-save-detail').textContent = "Save Visit";
+    
+    // Default the Place Name to Cleveland if manually adding
     if (activeSuggestion) {
         document.getElementById('visit-place-name').value = activeSuggestion.placeName;
+    } else {
+        document.getElementById('visit-place-name').value = "Cleveland Location";
     }    
-    // Set privacy indicator based on settings
-    const visibility = privacyService.getDefaultVisibility();
-    document.getElementById('visit-visibility-display').textContent = visibility === 'private' ? '🔒 Private' : '👥 Friends';
+    
+    // Set the dropdown to default public
+    document.getElementById('visit-visibility').value = "public";
     
     document.getElementById('visit-detail-modal').classList.remove('hidden');
 }
@@ -243,7 +247,7 @@ function initVisitForm() {
             notes: document.getElementById('visit-notes').value || null,
             category: document.getElementById('visit-category').value || null,
             media: mediaArray,
-            visibility: privacyService.getDefaultVisibility() // Apply privacy default
+            visibility: document.getElementById('visit-visibility').value 
         };
 
         let result;
@@ -405,7 +409,38 @@ document.getElementById('btn-send-request').addEventListener('click', () => {
         showToast(result.error, "error");
     }
 });
-
+// Handle Manual Add Visit Button
+document.getElementById('btn-manual-add').addEventListener('click', () => {
+    // Clear any active suggestion since this is manual
+    activeSuggestion = null; 
+    currentFormMode = 'create';
+    currentEditingVisitId = null;
+    currentPhotoBase64 = null;
+    
+    // Use the user's current location if available, otherwise use CSU
+    locationAdapter.getCurrentPosition()
+        .then((reading) => {
+            activeSuggestion = {
+                placeId: 'manual_place',
+                placeName: '',
+                firstSeenAt: Date.now(),
+                latitude: reading.latitude,
+                longitude: reading.longitude
+            };
+            openForm();
+        })
+        .catch(() => {
+            // If location fails, default to Cleveland coordinates
+            activeSuggestion = {
+                placeId: 'manual_place',
+                placeName: '',
+                firstSeenAt: Date.now(),
+                latitude: 41.5015,
+                longitude: -81.6750
+            };
+            openForm();
+        });
+});
 
 // Toast notification function
 function showToast(message, type = 'info') {
