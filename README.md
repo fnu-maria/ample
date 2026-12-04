@@ -18,3 +18,4 @@ For detailed instructions on how to use or deploy this software, please refer to
 - `index.html` & `style.css`: The presentation layer and UI.
 - `js/`: The core application logic (Adapters, Controllers, Domain, Repositories).
 - `marker.jpg` & `pics/`: Image assets used in the app and demo data.
+- `Guides` : Helpful guide and manual
