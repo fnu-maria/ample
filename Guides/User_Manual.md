@@ -60,5 +60,5 @@ If you accidentally click "Dismiss" on the location prompt, or if the GPS doesn'
 - **Solution:** Ensure `<name>.png` is located in the root `AMPLE` folder exactly as spelled.
 
 **5. Why is it Default on CSU campus?**
--**Cause:** Denied Location Access.The map will automatically default to Cleveland, OH (CSU Campus) so you can still test the app's functionality.
--**Solution:** Refresh page and Allow location access, or Go to settings to enable location access.
+- **Cause:** Denied Location Access. The map will automatically default to Cleveland, OH (CSU Campus) so you can still test the app's functionality.
+- **Solution:** Refresh page and Allow location access, or Go to settings to enable location access.
