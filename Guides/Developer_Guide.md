@@ -17,7 +17,7 @@ AMPLE follows a strictly layered architecture (based on the Software Design Spec
 - **External APIs**: HTML5 Geolocation API, FileReader API (for photos)
 
 ## 2. Project Structure
-
+```text
 AMPLE/
 ├── js/
 │   ├── adapters/         # locationAdapter.js, mapAdapter.js
@@ -30,7 +30,7 @@ AMPLE/
 ├── index.html            # Main HTML shell
 ├── style.css             # UI Styles
 └── README.md
-
+```
 ## 3. Getting Started
 ### 3.1 Prerequisites
 - Modern web browser (Chrome 90+, Firefox 88+, Safari 14+)
@@ -45,7 +45,7 @@ AMPLE/
 #### Option2: Python HTTP Server
 bash:
 > python -m http.server 8000
-Opens http://localhost:8000 in your browser
+- Opens http://localhost:8000 in your browser
 
 ## 4. Core Logic & Services
 ### 4.1 VisitDetectionService (js/domain/visitDetectionService.js)
